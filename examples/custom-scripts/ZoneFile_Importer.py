@@ -147,7 +147,12 @@ class ZoneFileImporter(Script):
                 ttl = rdataset.ttl if rdataset.ttl != zone.default_ttl else None
 
                 for item in rdataset:
-                    if rdataset.rdtype == rdatatype.NS:
+                    # +
+                    # Special handling for apex NS records (relative name has length 0):
+                    # Create a NameServer object and assign it to the zone. The actual
+                    # NS record will be created as a managed record.
+                    # -
+                    if rdataset.rdtype == rdatatype.NS and not name:
                         try:
                             nameserver_name = item.target.derelativize(origin)
                             zone.nameservers.add(
