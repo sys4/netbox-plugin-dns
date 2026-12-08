@@ -587,6 +587,7 @@ class Record(ObjectModificationMixin, ContactsMixin, PrimaryModel):
             )
 
             if rfc2317_ptr_records:
+                self.rfc2317_cname_record.snapshot()
                 self.rfc2317_cname_record.ttl = rfc2317_ptr_records.aggregate(
                     Min("ttl")
                 ).get("ttl__min")
@@ -610,6 +611,7 @@ class Record(ObjectModificationMixin, ContactsMixin, PrimaryModel):
 
             if self.rfc2317_cname_record is not None:
                 if self.rfc2317_cname_record.name == cname_name:
+                    self.rfc2317_cname_record.snapshot()
                     self.rfc2317_cname_record.zone = self.zone.rfc2317_parent_zone
                     self.rfc2317_cname_record.value = self.fqdn
                     self.rfc2317_cname_record.ttl = min_ttl(
@@ -641,6 +643,7 @@ class Record(ObjectModificationMixin, ContactsMixin, PrimaryModel):
                     rfc2317_cname_record.delete()
                     rfc2317_cname_record = None
                 else:
+                    rfc2317_cname_record.snapshot()
                     rfc2317_cname_record.ttl = min_ttl(
                         rfc2317_cname_record.rfc2317_ptr_records.exclude(pk=self.pk)
                         .aggregate(Min("ttl"))
@@ -885,6 +888,7 @@ class Record(ObjectModificationMixin, ContactsMixin, PrimaryModel):
         )
 
         for record in records:
+            record.snapshot()
             record.status = RecordStatusChoices.STATUS_INACTIVE
             record.save(update_fields=["status"])
 
@@ -975,6 +979,7 @@ class Record(ObjectModificationMixin, ContactsMixin, PrimaryModel):
         )
 
         for record in records:
+            record.snapshot()
             record.ttl = ttl
             record.save(update_fields=["ttl"], update_rrset_ttl=False)
 
