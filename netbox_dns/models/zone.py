@@ -720,6 +720,7 @@ class Zone(ObjectModificationMixin, ContactsMixin, PrimaryModel):
     update_serial.alters_data = True
 
     def save_soa_serial(self):
+        self.snapshot()
         if self.soa_serial_auto and self.soa_serial_dirty:
             super().save(update_fields=["soa_serial", "last_updated"])
             self.soa_serial_dirty = False
@@ -738,6 +739,7 @@ class Zone(ObjectModificationMixin, ContactsMixin, PrimaryModel):
             rfc2317_parent_zone = self.get_rfc2317_parent_zone()
 
             if rfc2317_parent_zone is None:
+                self.snapshot()
                 self.rfc2317_parent_managed = False
                 self.rfc2317_parent_zone = None
                 self.save(
@@ -745,6 +747,7 @@ class Zone(ObjectModificationMixin, ContactsMixin, PrimaryModel):
                 )
 
             elif self.rfc2317_parent_zone != rfc2317_parent_zone:
+                self.snapshot()
                 self.rfc2317_parent_zone = rfc2317_parent_zone
                 self.save(update_fields=["rfc2317_parent_zone"])
 
@@ -755,6 +758,7 @@ class Zone(ObjectModificationMixin, ContactsMixin, PrimaryModel):
 
         if self.rfc2317_parent_managed:
             for ptr_record in ptr_records:
+                ptr_record.snapshot()
                 ptr_record.save(save_zone_serial=False)
 
             self.rfc2317_parent_zone.save_soa_serial()
@@ -768,6 +772,7 @@ class Zone(ObjectModificationMixin, ContactsMixin, PrimaryModel):
             cname_zones = {cname_record.zone for cname_record in cname_records}
 
             for ptr_record in ptr_records:
+                ptr_record.snapshot()
                 ptr_record.save(update_rfc2317_cname=False, save_zone_serial=False)
             for cname_record in cname_records:
                 cname_record.delete(save_zone_serial=False)
@@ -1133,6 +1138,7 @@ class Zone(ObjectModificationMixin, ContactsMixin, PrimaryModel):
             )
 
             for address_record in address_records:
+                address_record.snapshot()
                 address_record.save(
                     update_fields=["ptr_record"], save_zone_serial=False
                 )
@@ -1165,6 +1171,7 @@ class Zone(ObjectModificationMixin, ContactsMixin, PrimaryModel):
             )
 
             for address_record in address_records:
+                address_record.snapshot()
                 address_record.save(
                     update_fields=["ptr_record"],
                     update_rfc2317_cname=False,
@@ -1181,10 +1188,12 @@ class Zone(ObjectModificationMixin, ContactsMixin, PrimaryModel):
                 type__in=(RecordTypeChoices.A, RecordTypeChoices.AAAA),
                 ipam_ip_address__isnull=True,
             ):
+                address_record.snapshot()
                 address_record.save(update_fields=["ptr_record"])
 
         if changed_fields is not None and "name" in changed_fields:
             for _record in self.records.filter(ipam_ip_address__isnull=True):
+                _record.snapshot()
                 _record.save(
                     update_fields=["fqdn"],
                     save_zone_serial=False,
@@ -1266,6 +1275,7 @@ class Zone(ObjectModificationMixin, ContactsMixin, PrimaryModel):
         )
 
         for address_record in address_records:
+            address_record.snapshot()
             address_record.save(save_zone_serial=False)
         for address_zone in {address_record.zone for address_record in address_records}:
             address_zone.save_soa_serial()

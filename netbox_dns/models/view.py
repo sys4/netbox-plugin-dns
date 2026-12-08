@@ -130,6 +130,7 @@ class View(ObjectModificationMixin, ContactsMixin, PrimaryModel):
         ):
             other_views = View.objects.filter(default_view=True).exclude(pk=self.pk)
             for view in other_views:
+                view.snapshot()
                 view.default_view = False
                 view.save()
 
