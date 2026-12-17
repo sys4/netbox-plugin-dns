@@ -159,11 +159,11 @@ class RecordView(generic.ObjectView):
                 context["cname_target_table"] = cname_target_table
             except CNAMEWarning as exc:
                 context["cname_warning"] = str(exc)
-        else:
-            cname_table = self.get_cname_records(instance)
-            if cname_table is not None:
-                cname_table.configure(request)
-            context["cname_table"] = cname_table
+
+        cname_table = self.get_cname_records(instance)
+        if cname_table is not None:
+            cname_table.configure(request)
+        context["cname_table"] = cname_table
 
         if instance.ipam_ip_address is not None:
             context["ipam_ip_address"] = instance.ipam_ip_address

@@ -190,7 +190,8 @@
                 {% render_table cname_target_table 'inc/table.html' %}
             </div>
         </div>
-    {% elif cname_table %}
+    {% endif %}
+    {% if cname_table %}
         <div class="card">
             {% if cname_table.rows|length == 1 %}
                 <h2 class="card-header">{% trans "CNAME" %}</h2>
